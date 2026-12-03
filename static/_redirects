@@ -1,42 +1,83 @@
 #redirect file for moved web pages.
-/main-concepts                              /about/tooling
-/security                                   /about/security
-/threat-model                               /about/threat-model/
-/history                                    /about/research
-/cosign/overview                            /signing/quickstart
-/cosign/installation                        /system_config/installation
-/cosign/signing_with_self-managed_keys      /key_management/signing_with_self-managed_keys
-/cosign/import-keypair                      /key_management/import-keypair
-/cosign/signing_with_containers             /signing/signing_with_containers
-/cosign/verify                              /verifying/verify
-/cosign/signing_with_blobs                  /signing/signing_with_blobs
-/cosign/other_types                         /signing/other_types
-/cosign/attestation                         /verifying/attestation
-/cosign/git_support                         /signing/git_support
-/cosign/timestamps                          /verifying/timestamps
-/cosign/hardware-based-tokens               /key_management/hardware-based-tokens
-/cosign/openid_signing                      /signing/overview
-/cosign/registry_support                    /system_config/registry_support
-/cosign/kms_support                         /key_management/overview
-/cosign/specifications                      /system_config/specifications
-/cosign/custom_components                   /system_config/custom_components
-/cosign/public_deployment                   /system_config/public_deployment
-/cosign/pkcs11                              /signing/pkcs11
-/gitsign/overview                           /signing/gitsign
-/gitsign/installation                       /signing/gitsign
-/gitsign/usage                              /signing/gitsign
-/gitsign/inspecting                         /verifying/inspecting
-/fulcio/overview                            /certificate_authority/overview
-/fulcio/oidc-in-fulcio                      /certificate_authority/oidc-in-fulcio
-/fulcio/certificate-issuing-overview        /certificate_authority/certificate-issuing-overview
-/fulcio/release-log                         /certificate_authority/release-log/
-/rekor/overview                             /logging/overview
-/rekor/public-instance                      /logging/overview
-/rekor/installation                         /logging/installation
-/rekor/CLI                                  /logging/CLI
-/rekor/sign-upload                          /logging/sign-upload
-/rekor/pluggable-types                      /logging/pluggable-types
-/rekor/verify-release                       /logging/verify-release
-/rekor/sharding                             /logging/sharding
-/community                                  /contributing
+# Netlify uses the first rule that matches, so specific rules must come before the /section/* catch-alls.
 
+# Pre-2023 top-level pages
+/main-concepts                              /about/tooling/
+/security                                   /about/security/
+/threat-model                               /about/threat-model/
+/history                                    /about/research/
+/community                                  /about/contributing/
+/tooling                                    /about/tooling/
+/research                                   /about/research/
+/faq                                        /about/faq/
+
+# Pre-2023 Cosign URLs
+/cosign/overview                            /quickstart/quickstart-cosign/
+/cosign/installation                        /cosign/system_config/installation/
+/cosign/signing_with_self-managed_keys      /cosign/key_management/signing_with_self-managed_keys/
+/cosign/import-keypair                      /cosign/key_management/import-keypair/
+/cosign/signing_with_containers             /cosign/signing/signing_with_containers/
+/cosign/verify                              /cosign/verifying/verify/
+/cosign/signing_with_blobs                  /cosign/signing/signing_with_blobs/
+/cosign/other_types                         /cosign/signing/other_types/
+/cosign/attestation                         /cosign/verifying/attestation/
+/cosign/git_support                         /cosign/signing/git_support/
+/cosign/timestamps                          /cosign/verifying/timestamps/
+/cosign/hardware-based-tokens               /cosign/key_management/hardware-based-tokens/
+/cosign/openid_signing                      /cosign/signing/overview/
+/cosign/registry_support                    /cosign/system_config/registry_support/
+/cosign/kms_support                         /cosign/key_management/overview/
+/cosign/specifications                      /cosign/system_config/specifications/
+/cosign/custom_components                   /cosign/system_config/custom_components/
+/cosign/public_deployment                   /cosign/system_config/public_deployment/
+/cosign/pkcs11                              /cosign/signing/pkcs11/
+/cosign/keyless                             /cosign/signing/overview/
+/cosign/sign                                /cosign/signing/signing_with_containers/
+/cosign/working_with_blobs                  /cosign/signing/signing_with_blobs/
+/cosign/key-generation                      /cosign/key_management/signing_with_self-managed_keys/
+/cosign/kubernetes                          /cosign/key_management/overview/
+/cosign/FAQ                                 /about/faq/
+/cosign/usage                               /cosign/signing/overview/
+/cosign/further_usage                       /cosign/signing/overview/
+/cosign/further-usage                       /cosign/signing/overview/
+/troubleshooting                            /cosign/signing/overview/
+
+# Short-lived /docs/ prefix (Aug 2023, removed in #232)
+/docs/*                                     /:splat
+
+# Gitsign pages, restored under the Sigstore Tools section
+/gitsign/inspecting                         /tools/gitsign/inspecting/
+/gitsign/*                                  /tools/gitsign/overview/
+/signing/gitsign                            /tools/gitsign/overview/
+/verifying/inspecting                       /tools/gitsign/inspecting/
+/cosign/signing/gitsign                     /tools/gitsign/overview/
+/cosign/verifying/inspecting                /tools/gitsign/inspecting/
+
+# 2023-2024 Cosign URLs, moved under /cosign/ in #323
+/signing/quickstart                         /quickstart/quickstart-cosign/
+/signing/*                                  /cosign/signing/:splat
+/verifying/*                                /cosign/verifying/:splat
+/system_config/*                            /cosign/system_config/:splat
+/key_management/*                           /cosign/key_management/:splat
+
+# Pre-2023 Fulcio URLs
+/fulcio/overview                            /certificate_authority/overview/
+/fulcio/oidc-in-fulcio                      /certificate_authority/oidc-in-fulcio/
+/fulcio/certificate-issuing-overview        /certificate_authority/certificate-issuing-overview/
+/fulcio/release-log                         /certificate_authority/release-log/
+
+# Pre-2023 Rekor URLs
+/rekor/overview                             /logging/overview/
+/rekor/public-instance                      /logging/overview/
+/rekor/installation                         /logging/installation/
+/rekor/CLI                                  /logging/cli/
+/rekor/sign-upload                          /logging/sign-upload/
+/rekor/pluggable-types                      /logging/pluggable-types/
+/rekor/plugable-types                       /logging/pluggable-types/
+/rekor/auditing-public-instance             /logging/overview/#auditing-the-public-instance
+/rekor/verify-release                       /logging/verify-release/
+/rekor/sharding                             /logging/sharding/
+/logging/cert-transparency-log-info         /logging/overview/
+
+# Language client pages were un-nested in #348
+/language_clients/:lang/overview            /language_clients/:lang/
