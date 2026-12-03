@@ -12,7 +12,6 @@ weight: 20
 * [Maven](https://github.com/sigstore/sigstore-java/tree/main/sigstore-maven-plugin) and [Gradle](https://github.com/sigstore/sigstore-java/tree/main/sigstore-gradle) signing plugins
 * Keyless signing and verification
 * Java API ([Javadoc](https://javadoc.io/doc/dev.sigstore/sigstore-java))
-* [DSSE](https://github.com/secure-systems-lab/dsse) (Dead Simple Signing Envelope) attestation verification, plus attestation signing on staging (testing only)
 * [TUF](https://theupdateframework.io) (The Update Framework) integration for trusted root management
 * GitHub Actions OIDC support for CI/CD pipelines
 * Verification of bundles without a transparency log entry, using RFC 3161 timestamps (for private deployments)
@@ -56,26 +55,6 @@ plugins {
 
 This automatically signs all Maven publications, generating a `<filename>.sigstore.json` bundle for each file. More information is available in the [project repository](https://github.com/sigstore/sigstore-java/tree/main/sigstore-gradle#sigstore-gradle).
 
-#### Signing individual files
-
-Use the `sign-base` plugin to sign individual files without tying into Maven publication:
-
-```kotlin
-plugins {
-    id("dev.sigstore.sign-base") version "2.4.0"
-}
-
-val helloProps by tasks.registering(WriteProperties::class) {
-    outputFile = file("build/helloProps.txt")
-    property("helloProps", "world")
-}
-
-val signHelloProps by tasks.registering(dev.sigstore.sign.tasks.SigstoreSignFilesTask::class) {
-    signFile(helloProps.map { it.outputFile })
-    // Alternatives: sign(File), sign(Provider<RegularFile>)
-}
-```
-
 ### GitHub Actions
 
 To use keyless signing in a GitHub Actions workflow, the workflow must request an OIDC token. Grant the necessary permissions on the job or workflow:
@@ -87,6 +66,8 @@ permissions:
 ```
 
 See [GitHub's documentation on OIDC permissions](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-cloud-providers#adding-permissions-settings) for details.
+
+Signing looks for an identity token in this order: the `SIGSTORE_JAVA_ID_TOKEN` environment variable, GitHub Actions OIDC, then an interactive browser flow.
 
 ## API Usage
 
@@ -153,22 +134,6 @@ try {
   // verification failed
 }
 ```
-
-### DSSE Attestation Signing (staging only)
-
-DSSE attestation signing is currently only available for testing on the staging instance, which uses [Rekor]({{< relref "logging/overview" >}}) V2, Sigstore's append-only transparency log:
-
-```java
-import dev.sigstore.KeylessSigner;
-import dev.sigstore.bundle.Bundle;
-
-String payload = "<some https://in-toto.io/Statement/v1 statement>";
-var signer = KeylessSigner.builder().sigstoreStagingDefaults().enableRekorV2(true).build();
-Bundle bundle = signer.attest(payload);
-String bundleJson = bundle.toJson();
-```
-
-`KeylessVerifier` can verify DSSE bundles using the same workflow as above. It checks that the artifact is a subject of the in-toto statement but makes no further assertions about the payload, so inspect the payload with a tool like [slsa-verifier](https://github.com/slsa-framework/slsa-verifier).
 
 [Additional examples](https://github.com/sigstore/sigstore-java/tree/main/examples/hello-world#sigstore-examples) are available in the project repository.
 
