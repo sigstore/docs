@@ -12,6 +12,7 @@ weight: 20
 * [Maven](https://github.com/sigstore/sigstore-java/tree/main/sigstore-maven-plugin) and [Gradle](https://github.com/sigstore/sigstore-java/tree/main/sigstore-gradle) signing plugins
 * Keyless signing and verification
 * Java API ([Javadoc](https://javadoc.io/doc/dev.sigstore/sigstore-java))
+* [DSSE](https://github.com/secure-systems-lab/dsse) (Dead Simple Signing Envelope) attestation verification
 * [TUF](https://theupdateframework.io) (The Update Framework) integration for trusted root management
 * GitHub Actions OIDC support for CI/CD pipelines
 * Verification of bundles without a transparency log entry, using RFC 3161 timestamps (for private deployments)
@@ -134,6 +135,8 @@ try {
   // verification failed
 }
 ```
+
+`KeylessVerifier` can also verify DSSE attestation bundles using the same workflow. It checks that the artifact is a subject of the in-toto statement but makes no further assertions about the payload, so inspect the payload with a tool like [slsa-verifier](https://github.com/slsa-framework/slsa-verifier).
 
 [Additional examples](https://github.com/sigstore/sigstore-java/tree/main/examples/hello-world#sigstore-examples) are available in the project repository.
 
