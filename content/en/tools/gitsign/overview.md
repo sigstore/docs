@@ -77,7 +77,7 @@ If you have [Go](https://go.dev/doc/install) installed, you can install Gitsign 
 go install github.com/sigstore/gitsign@latest
 ```
 
-The resulting binary will be placed at `$GOPATH/bin/gitsign`.
+The resulting binary will be placed at `$(go env GOPATH)/bin/gitsign` (by default `~/go/bin/gitsign`), or in `$GOBIN` if that is set.
 
 ### Installing Gitsign with the `.deb` Package (Debian / Ubuntu Linux)
 
@@ -165,6 +165,7 @@ The most commonly used config options are:
 | ------------------- | -------------------------------- | ----------- |
 | fulcio              | https://fulcio.sigstore.dev      | Address of Fulcio server |
 | rekor               | https://rekor.sigstore.dev       | Address of Rekor server |
+| rekorMode           | online                           | Rekor storage mode, `online` or `offline`. See [Transparency Log and Timestamp Options](#transparency-log-and-timestamp-options). |
 | issuer              | https://oauth2.sigstore.dev/auth | OIDC provider to be used to issue ID token |
 | clientID            | sigstore                         | OIDC client ID for application |
 | redirectURL         |                                  | OIDC Redirect URL |
@@ -199,6 +200,7 @@ Each config option can also be set with an environment variable, which is useful
 | GITSIGN_REKOR_MODE              | ❌                 | online                           | Rekor storage mode, `online` or `offline`. In `online` mode, the commit SHA is stored in Rekor and verification looks it up. In `offline` mode, the Rekor details needed for verification are stored in the commit itself. |
 | GITSIGN_REKOR_VERSION           | ✅                 | 1                                | Experimental. Rekor API version to upload to: `1` or `2` (Rekor v2). |
 | GITSIGN_TIMESTAMP_SERVER_URL    | ✅                 |                                  | Address of a timestamp authority. If set, a trusted timestamp is included in the signature. |
+| GITSIGN_TIMESTAMP_CERT_CHAIN    | ✅                 |                                  | Path to a PEM-encoded certificate chain for verifying RFC 3161 timestamps. |
 | GITSIGN_LOG                     | ❌                 |                                  | Path to log status output. Helpful for debugging when no TTY is available in the environment. |
 
 For environment variables that support `Sigstore Prefix`, the values may be

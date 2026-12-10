@@ -141,7 +141,7 @@ cert=$(rekor-cli get --uuid=$uuid --format=json | jq -r .Body.HashedRekordObj.si
 Then decode it and print it with `openssl`:
 
 ```shell
-echo $cert | base64 --decode | openssl x509 -text -noout
+echo $cert | base64 -d | openssl x509 -text -noout
 ```
 
 The output has the same fields as the certificate shown at the top of this page.
