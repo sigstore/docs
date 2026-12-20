@@ -52,21 +52,28 @@ You can use SBOMs with Cosign both if you're working with container images (`sig
 If your SBOM is stored in a OCI registry, you can sign it and verify it like any other OCI object:
 
 ```shell
-$ cosign sign --key cosign.key $SBOM_OCI_IMAGE
+cosign sign --key cosign.key $SBOM_OCI_IMAGE
 
-$ cosign verify --key cosign.pub $SBOM_OCI_IMAGE
+cosign verify --key cosign.pub $SBOM_OCI_IMAGE
 ```
 
 Another option is to use `cosign attest` when signing your container image to include information about the SBOM:
 
 ```shell
-$ echo '{"sbom_path": "example.com/...", "sbom_hash": "sha256:0a1b2c..."}' > sbom.predicate.json
-$ cosign attest --type custom --predicate sbom.predicate.json $IMAGE
+echo '{"sbom_path": "example.com/...", "sbom_hash": "sha256:0a1b2c..."}' > sbom.predicate.json
+cosign attest --type custom --predicate sbom.predicate.json $IMAGE
 ```
 
 These approaches also work with files on disk, except you use `sign-blob` or `attest-blob` instead of the OCI versions `sign` or `attest`.
 
-Note that there are also SBOM predicate types, but they are not recommended. Using a SBOM predicate type will result in the entire SBOM being included in the signature bundle, and so you will have to download the entire SBOM every time you want to verify the signature on the container.
+If consumers need the SBOM itself as a signed predicate, pass the generated SBOM file directly. For an SPDX JSON document named `sbom.spdx.json`, set `IMAGE` to the image reference including its digest (`registry/repository@sha256:…`). Sign and verify using the same predicate type:
+
+```shell
+cosign attest --key cosign.key --type spdxjson --predicate sbom.spdx.json "$IMAGE"
+cosign verify-attestation --key cosign.pub --type spdxjson "$IMAGE"
+```
+
+For a CycloneDX JSON SBOM, use its filename with `--predicate` and set `--type cyclonedx` on both commands. These attestations include the whole SBOM, so consumers download it when verifying the attestation. The custom predicate above is smaller when only a reference and digest are needed.
 
 ## Tekton Bundles
 
