@@ -44,8 +44,8 @@ jobs:
     steps:
         # This step ensures that your project is available in the workflow environment.
         - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
+          with:
+            persist-credentials: false
 
         # This step uses 'gh-action-sigstore-python' to sign the file designated in the inputs field.
         - uses: sigstore/gh-action-sigstore-python@v3.2.0
@@ -193,7 +193,7 @@ To verify the signature that you just created, add the following step to your wo
 ```yaml
 - name: Verify blob
   run: >
-    cosign verify-blob README.md --bundle artifact.sigstore.json
+    cosign verify-blob to_be_signed.txt --bundle artifact.sigstore.json
     --certificate-identity=https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME
     --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
