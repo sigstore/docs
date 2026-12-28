@@ -59,12 +59,14 @@ When run, this workflow returns the ephemeral certificate used to sign the file,
 
 The `gh-action-sigstore-python` GitHub Action includes an option to verify your generated signature. This is optional but a great way to understand the GitHub Action as you are integrating it into your CI for the first time. To verify the signature you just created, set the `verify` setting to true and include your expected `verify-cert-identity` and `verify-oidc-issuer` settings.
 
+Replace `WORKFLOW_NAME` with the workflow filename (including `.yml` or `.yaml`), not the workflow's display name. Use the exact identity recorded in the signing certificate. If the filename contains spaces, keep the identity quoted in shell commands, as shown below.
+
 ```yaml
 - uses: sigstore/gh-action-sigstore-python@v3.1.0
   with:
     inputs: to_be_signed.txt
     verify: true
-    verify-cert-identity: https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME
+    verify-cert-identity: 'https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME'
     verify-oidc-issuer: https://token.actions.githubusercontent.com
 ```
 
@@ -169,7 +171,7 @@ jobs:
           done
           cosign sign --yes ${images}
           cosign verify ${images} \
-          --certificate-identity=https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME \
+          --certificate-identity="https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME" \
           --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
 
@@ -194,6 +196,6 @@ To verify the signature that you just created, add the following step to your wo
 - name: Verify blob
   run: >
     cosign verify-blob README.md --bundle artifact.sigstore.json
-    --certificate-identity=https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME
+    --certificate-identity="https://github.com/USERNAME/REPOSITORY_NAME/.github/workflows/WORKFLOW_NAME@refs/heads/BRANCH_NAME"
     --certificate-oidc-issuer=https://token.actions.githubusercontent.com
 ```
