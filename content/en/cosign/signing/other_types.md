@@ -47,38 +47,34 @@ The following checks were performed on each of these signatures:
 
 ## SBOMs (Software Bill Of Materials)
 
-You can use SBOMs with Cosign both if you're working with container images (`sign`, `attest`), as well as if you're using files on disk (`sign-blob`, `attest-blob`).
-
-If your SBOM is stored in a OCI registry, you can sign it and verify it like any other OCI object:
+For the container examples below, set `IMAGE` to the image reference including its digest (`registry/repository@sha256:…`). If your SBOM is a separate OCI artifact, set `SBOM_OCI_IMAGE` to that artifact's digest reference. You can sign and verify the SBOM itself:
 
 ```shell
-cosign sign --key cosign.key $SBOM_OCI_IMAGE
-
-cosign verify --key cosign.pub $SBOM_OCI_IMAGE
+cosign sign --key cosign.key "$SBOM_OCI_IMAGE"
+cosign verify --key cosign.pub "$SBOM_OCI_IMAGE"
 ```
 
-Another option is to use `cosign attest` when signing your container image to include information about the SBOM:
+To associate an SBOM with a container image, prefer a small attestation containing the SBOM's location and digest. Replace the example location and hash with the actual values:
 
 ```shell
 echo '{"sbom_path": "example.com/...", "sbom_hash": "sha256:0a1b2c..."}' > sbom.predicate.json
-cosign attest --type custom --predicate sbom.predicate.json $IMAGE
+cosign attest --key cosign.key --type custom --predicate sbom.predicate.json "$IMAGE"
+cosign verify-attestation --key cosign.pub --type custom "$IMAGE"
 ```
 
-These approaches also work with files on disk, except you use `sign-blob` or `attest-blob` instead of the OCI versions `sign` or `attest`.
-
-If consumers need the SBOM itself as a signed predicate, pass the generated SBOM file directly. For an SPDX JSON document named `sbom.spdx.json`, set `IMAGE` to the image reference including its digest (`registry/repository@sha256:…`). Sign and verify using the same predicate type:
+Embedding the entire SBOM as a predicate is not recommended for routine use: anyone verifying the attestation must download the whole SBOM, and a large attestation can exceed the [public Rekor v1 instance’s upload limit](https://github.com/sigstore/rekor#public-instance). If your consumers specifically require the document inside the signed attestation, use the same predicate type when signing and verifying. For an SPDX JSON document:
 
 ```shell
 cosign attest --key cosign.key --type spdxjson --predicate sbom.spdx.json "$IMAGE"
 cosign verify-attestation --key cosign.pub --type spdxjson "$IMAGE"
 ```
 
-For a CycloneDX JSON SBOM, use its filename with `--predicate` and set `--type cyclonedx` on both commands. These attestations include the whole SBOM, so consumers download it when verifying the attestation. The custom predicate above is smaller when only a reference and digest are needed.
+For a CycloneDX JSON SBOM, substitute its filename and use `--type cyclonedx` on both commands. For files on disk rather than OCI artifacts, use the corresponding blob commands (`sign-blob` or `attest-blob`).
 
 ## Tekton Bundles
 
 [Tekton](https://tekton.dev) Bundles can be uploaded and managed within an OCI registry.
-The specification is [here](https://tekton.dev/docs/pipelines/tekton-bundle-contracts/).
+See the [Tekton Bundles specification](https://tekton.dev/docs/pipelines/tekton-bundle-contracts/).
 This means they can also be signed and verified with `cosign`.
 
 Tekton Bundles can currently be uploaded with the [tkn cli](https://github.com/tektoncd/cli), but we may add this support to
